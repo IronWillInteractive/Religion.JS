@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Master Document: Viewer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<style>
+:root{--bg:#f7f5f0;--panel:#ffffff;--ink:#1d1d1f;--muted:#6b6b72;--accent:#8a4b1f;--line:#e2dfd7;--hl:#fff1b8;--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fs:17px}
+body.dark{--bg:#15161a;--panel:#1d1f25;--ink:#e8e6e1;--muted:#9a9aa3;--accent:#e0a463;--line:#2c2f37;--hl:#4a4020}
+body.sepia{--bg:#f4ecd8;--panel:#fbf6e9;--ink:#3b2f1e;--muted:#7a6a50;--accent:#8a4b1f;--line:#e0d4b8;--hl:#f2dc9a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--fs)}
+header.top{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header.top h1{font-size:1rem;margin:0 12px 0 0;font-family:var(--serif)}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button,select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+input[type=search]{width:170px}
+.layout{display:flex;height:calc(100% - 58px)}
+nav#toc{width:290px;overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:10px 0;flex-shrink:0}
+nav#toc .part{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:12px 16px 4px}
+nav#toc a{display:block;padding:6px 16px;color:var(--ink);text-decoration:none;font-size:.9rem;border-left:3px solid transparent;cursor:pointer}
+nav#toc a:hover{background:var(--bg)}
+nav#toc a.active{border-left-color:var(--accent);font-weight:600;background:var(--bg)}
+main{flex:1;overflow:auto;position:relative}
+#reader{max-width:780px;margin:0 auto;padding:36px 28px 40px;line-height:1.75;font-size:1.03em}
+#reader h1{font-family:var(--serif);font-size:2em;line-height:1.2;margin:0 0 .3em}
+#reader h2{font-family:var(--serif);font-size:1.5em;margin:1.6em 0 .4em;color:var(--accent)}
+#reader h3{font-size:1.1em;margin:1.4em 0 .3em}
+#reader p,#reader li,#reader blockquote{transition:background .3s}
+#reader .speaking{background:var(--hl);border-radius:4px}
+#reader table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.9em;display:block;overflow-x:auto}
+#reader th,#reader td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+#reader th{background:var(--panel)}
+#reader blockquote{border-left:3px solid var(--accent);margin:1em 0;padding:.2em 1em;color:var(--muted)}
+#reader a{color:var(--accent)}
+sup.cite a{font-size:.72em;text-decoration:none;font-weight:700;padding:0 2px}
+.chapmeta{color:var(--muted);font-size:.85em;margin-bottom:1em}
+.refs{margin-top:2.2em;padding-top:1em;border-top:1px solid var(--line);font-size:.9em}
+.refs li{margin-bottom:.5em}
+.deep{margin:2em 0;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:none}
+.deep.show{display:block}
+.deep h3{margin-top:0;color:var(--accent)}
+.caveat{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;font-size:.88em;margin-bottom:20px;color:var(--muted)}
+footer#pager{display:flex;justify-content:space-between;gap:10px;padding:0 28px 40px;max-width:780px;margin:0 auto}
+#status{font-size:.82rem;color:var(--muted);margin-left:6px}
+.searchwrap{position:relative}
+#q{width:300px}
+.sugg{display:none;position:absolute;top:calc(100% + 6px);left:0;width:min(460px,92vw);max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;padding:8px}
+.sg-h{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:8px 8px 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 6px 6px}
+.chip{font-size:.8rem;padding:3px 10px;border-radius:999px}
+.sg-item{padding:8px;border-radius:6px;cursor:pointer}
+.sg-item:hover,.sg-item.act{background:var(--bg)}
+.sg-t{font-weight:600;font-size:.92rem}
+.sg-p{font-weight:400;color:var(--muted);font-size:.75rem;margin-left:6px}
+.sg-s{font-size:.82rem;color:var(--muted);margin-top:2px}
+nav#toc a.match{color:var(--accent);font-weight:600}
+.hit{background:var(--hl);border-radius:4px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;max-width:760px;width:92%;padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{font-family:var(--serif);margin-top:0}
+dialog .src{border-bottom:1px solid var(--line);padding:10px 0;font-size:.92em}
+dialog .src:target{background:var(--hl)}
+dialog .src .k{font-family:monospace;color:var(--muted);font-size:.8em}
+dialog textarea{width:100%;min-height:260px;font-family:monospace;font-size:.82em;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+.close{float:right}
+body.story nav#toc,body.story .srcbtn,body.story .caveat,body.story .refs{display:none}
+body.story #reader{max-width:640px;font-family:var(--serif);font-size:1.3em;line-height:2;padding-top:60px}
+body.story #reader h1{text-align:center;font-size:2.4em}
+body.story #reader h2{text-align:center;font-size:1.6em;margin-top:2.4em;color:var(--ink)}
+body.story #reader p{text-indent:1.5em}
+body.story .speaking{background:transparent;color:var(--accent)}
+body.story header.top .wide{display:none}
+@media (max-width:800px){nav#toc{position:fixed;left:0;top:58px;bottom:0;z-index:9;transform:translateX(-100%);transition:transform .25s;width:85%}
+nav#toc.open{transform:none;box-shadow:4px 0 20px rgba(0,0,0,.3)}
+input[type=search]{width:110px}}
+@media print{header.top,nav#toc,footer#pager,.srcbtn,.deep:not(.show){display:none!important}.layout{display:block;height:auto}main{overflow:visible}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button id="menuBtn" class="burger" title="Chapters" style="display:none">&#9776;</button>
+  <h1>The Master Document</h1>
+  <div class="grp">
+    <button id="prev" title="Previous (Left arrow)">&larr;</button>
+    <select id="jump" aria-label="Jump to chapter"></select>
+    <button id="next" title="Next (Right arrow)">&rarr;</button>
+  </div>
+  <div class="grp">
+    <button id="playBtn" title="Read aloud (Space)">&#9654; Read</button>
+    <button id="pauseBtn" title="Pause / resume">&#10074;&#10074;</button>
+    <button id="stopBtn" title="Stop">&#9632;</button>
+    <button id="autoBtn" title="Continue to next chapter automatically">Auto-next: off</button>
+    <select id="voice" aria-label="Voice" class="wide" style="max-width:200px"></select>
+    <label class="wide">Speed <input id="rate" type="range" min="0.6" max="1.6" step="0.05" value="0.95" style="width:70px"></label>
+    <label class="wide">Pitch <input id="pitch" type="range" min="0.6" max="1.4" step="0.05" value="1" style="width:60px"></label>
+    <span id="status"></span>
+  </div>
+  <div class="grp">
+    <button id="wholeBtn" title="Show every chapter in one continuous page (W)">Whole text</button>
+    <button id="storyBtn" title="Audiobook-style reading layout">Story mode</button>
+    <button id="deepBtn" title="Show or hide the deeper dive for this chapter">Deep dive</button>
+    <button class="srcbtn" id="srcBtn">Sources</button>
+    <button id="themeBtn" title="Cycle theme">Theme</button>
+    <button id="fsBtn" title="Text size">A+</button>
+    <button id="loadBtn">Load .md</button>
+    <button onclick="window.print()">Print / PDF</button>
+  </div>
+  <div class="grp">
+    <div class="searchwrap"><input id="q" type="search" placeholder="Search: apocrypha, forbidden texts, reinterpretation..." autocomplete="off" aria-label="Search"><div id="sugg" class="sugg"></div></div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav id="toc" aria-label="Table of contents"></nav>
+  <main>
+    <article id="reader"></article>
+    <footer id="pager"></footer>
+  </main>
+</div>
+
+<dialog id="srcDlg">
+  <button class="close" onclick="srcDlg.close()">Close</button>
+  <h2>Source library</h2>
+  <p class="caveat" style="margin-top:0">Every citation below is taken from the manuscript or the supplied source list. Entries are not independently re-checked by this viewer. Confirm titles, authors and links before quoting or publishing.</p>
+  <div id="srcList"></div>
+</dialog>
+
+<dialog id="loadDlg">
+  <button class="close" onclick="loadDlg.close()">Close</button>
+  <h2>Load a full manuscript</h2>
+  <p>Paste or open a Markdown file. Each "## " heading becomes a chapter. Use [[key]] tags for citations (keys appear in the source library). Loading replaces the built-in text for this session only.</p>
+  <input type="file" id="fileIn" accept=".md,.txt">
+  <textarea id="mdIn" placeholder="Paste Markdown here"></textarea>
+  <p><button id="applyMd">Use this text</button> <button id="resetMd">Restore built-in text</button></p>
+</dialog>
+
+<script>
+/* ============================================================
+   SOURCE LIBRARY
+   ============================================================ */
+const SOURCES = {
+  carr2020: {author:"David M. Carr", title:"The Formation of Genesis 1-11", detail:"Oxford University Press, 2020", url:"https://academic.oup.com/book/32142/chapter-abstract/268103551", kind:"Scholarly book", note:"Cited for the relationship between Genesis 1-11 and Enuma Elish and other Mesopotamian cosmologies."},
+  day: {author:"John Day", title:"Comparative Ancient Near Eastern Study: The Genesis Flood Narrative in Relation to Ancient Near Eastern Flood Accounts", detail:"Chapter, Oxford Academic", url:"https://academic.oup.com/book/35373/chapter-abstract/301258660", kind:"Scholarly chapter", note:"Compares Genesis 6-8 with Sumerian, Atrahasis and Gilgamesh flood traditions."},
+  cambridgeCompanion: {author:"Cambridge Companion to the Hebrew Bible / Old Testament", title:"The Ancient Near Eastern Context", detail:"Cambridge University Press", url:"https://www.cambridge.org/core/books/cambridge-companion-to-the-hebrew-bibleold-testament/ancient-near-eastern-context/1FC1D4297FFE78377FAD0BA790302CAE", kind:"Reference chapter", note:"Broad framework for biblical and ancient Near Eastern texts."},
+  uchicago: {author:"University of Chicago, Oriental Institute", title:"Old Testament Parallels", detail:"PDF handout", url:"https://oi.uchicago.edu/sites/default/files/uploads/shared/docs/misc_genesis.pdf", kind:"Teaching handout", note:"Comparative discussion of creation and other ANE material."},
+  smith: {author:"Mark S. Smith", title:"Ugaritic and Biblical Literature", detail:"Oxford Research Encyclopedia", url:"https://academic.oup.com/edited-volume/62249/chapter-abstract/551425746", kind:"Reference article", note:"Shared cultural and literary environment of Ugaritic and biblical texts."},
+  noll: {author:"K. L. Noll", title:"Canaanite Religion", detail:"Wiley, Religion Compass", url:"https://compass.onlinelibrary.wiley.com/doi/10.1111/j.1749-8171.2006.00010.x", kind:"Journal article", note:"Israelite religion as a local variety of the wider Canaanite religious world."},
+  israelite: {author:"Oxford Research Encyclopedia", title:"Israelite Religion", detail:"Reference article", url:"https://academic.oup.com/edited-volume/62249/chapter-abstract/551363325", kind:"Reference article", note:"Developments in the study of Israelite religious history and diversity."},
+  iep: {author:"Internet Encyclopedia of Philosophy", title:"Gnosticism", detail:"Online encyclopedia", url:"https://iep.utm.edu/gnostic/", kind:"Encyclopedia", note:"Overview of Gnostic thought and its possible sources."},
+  marcus: {author:"Joel Marcus", title:"Passover and the Last Supper Revisited", detail:"New Testament Studies, Cambridge University Press", url:"https://www.cambridge.org/core/journals/new-testament-studies/article/passover-and-last-supper-revisited/B7955FEA669F7DD71A36F008A2FE5144", kind:"Journal article", note:"Jewish ritual context of the Last Supper."},
+  roukema: {author:"Riemer Roukema and Christoph B. Heikens", title:"The First Nicene Council and the New Testament Canon", detail:"Journal of Philosophy and Theology (Taylor & Francis), 2025", url:"https://www.tandfonline.com/doi/full/10.1080/21692327.2025.2564797", kind:"Journal article", note:"Examines the misconception that Nicaea determined the New Testament canon. Confirm author list on publisher page."},
+  tardif: {author:"Jordan Tardif", title:"The Conversion of the Anglo-Saxon Laity, 597-798", detail:"University of Waterloo, 2021", url:"https://uwspace.uwaterloo.ca/items/383e06e9-3f59-4001-9b52-5ebebd89d9cb", kind:"Thesis / repository item", note:"Conversion beyond the actions of kings and missionaries. Confirm exact title and date in repository record."},
+  chaney: {author:"William A. Chaney", title:"Paganism to Christianity in Anglo-Saxon England", detail:"Harvard Theological Review, Cambridge University Press", url:"https://www.cambridge.org/core/journals/harvard-theological-review/article/abs/paganism-to-christianity-in-anglosaxon-england/BE0EA9C7E9C742CB986E83BE6A38FCA0", kind:"Journal article", note:"Role of Germanic cultural traditions in shaping Christianization."},
+  penslar: {author:"Derek Penslar and Alexander Kaye", title:"Zionism from Its Inception to 1948", detail:"Oxford Bibliographies", url:"https://academic.oup.com/reference/62376/reference-article-abstract/554960671", kind:"Bibliographic essay", note:"Zionism as a form of Jewish nationalism shaped by persecution and modern politics."},
+  ariel1: {author:"Yaakov Ariel", title:"Zionism in America", detail:"Oxford Research Encyclopedia", url:"https://academic.oup.com/edited-volume/62249/chapter-abstract/551384067", kind:"Reference article", note:"Jewish and Christian Zionist developments in the United States."},
+  durbin: {author:"Sean Durbin", title:"Christian Zionism in the United States, 1930-2020", detail:"Oxford Research Encyclopedia", url:"https://academic.oup.com/edited-volume/62249/chapter-abstract/551376605", kind:"Reference article", note:"Modern Christian Zionism and its prophetic interpretation of Israel."},
+  ariel2: {author:"Yaakov Ariel", title:"An Unexpected Alliance: Christian Zionism and its Historical Significance", detail:"Modern Judaism", url:"https://doi.org/10.1093/MJ/KJJ005", kind:"Journal article", note:"Christian restorationist ideas and political Zionism."},
+  bas: {author:"Biblical Archaeology Society", title:"Tel Dan Stele (\"House of David\" inscription)", detail:"Biblical Archaeology Society", url:"https://www.biblicalarchaeology.org", kind:"Archaeology source", note:"Supplied as evidence for King David's historical existence. Locate the specific article page before quoting."},
+  cia: {author:"CIA World Factbook", title:"Iran: People and Society (ethnicity, language)", detail:"Official reference", url:"https://openfactbook.org", kind:"Government reference", note:"Supplied for ethnic and linguistic profile. The Factbook gives estimates that change between editions; check the current entry."},
+  congress: {author:"U.S. Congress", title:"Congressional records on state-sponsored militant proxies", detail:"congress.gov", url:"https://www.congress.gov", kind:"Legislative record", note:"Supplied as the basis for the designation of the regime. Identify the specific bill, resolution or report before citing."},
+  biblegateway: {author:"Bible Gateway", title:"Genesis 17:20 (and Genesis 21:18 for the \"great nation\" wording)", detail:"Scripture text", url:"https://www.biblegateway.com", kind:"Scripture", note:"Check the translation: wording differs between English versions. The supplied quotation paraphrases the verse."}
+};
+
+/* ============================================================
+   CONTENT. Use [[key]] for a citation. Blank lines separate paragraphs.
+   ============================================================ */
+const CHAPTERS = [
+{part:"Start here", id:"summary", title:"Summary and main takeaways", md:`# Summary and main takeaways
+
+## The short version
+
+- Religious stories did not appear in isolation. They moved through trade, conquest, translation and scribal copying, and changed with each new setting.
+- Some links are strongly documented, especially the Mesopotamian flood accounts and the flood narrative in Genesis [[day]].
+- Many other links are thematic: forbidden food, the farmer and shepherd, the single-language motif, the infant set on a river. These are real parallels, but they do not prove copying [[cambridgeCompanion]].
+- Israelite religion grew up within the Canaanite world, as Ugaritic texts and inscriptions show. Monotheism was a development over time, not a starting point [[smith]] [[israelite]].
+- Christianity came out of Second Temple Judaism. Its resurrection belief was rooted in Jewish expectations, not borrowed wholesale from dying-and-rising gods [[biblegateway]].
+- The New Testament canon developed over centuries. The Council of Nicaea did not choose it [[roukema]].
+- The Christianization of England reused older sacred places and customs [[chaney]].
+- Modern Zionism and Christian Zionism are modern movements with their own histories, separate from the ancient texts they draw on [[penslar]] [[ariel2]].
+
+## The main takeaway
+
+Ancient texts are evidence, not the final word. Later readers, communities and institutions reinterpreted them, sometimes sincerely and sometimes for political ends. The method is to keep three questions apart: what the text says, what scholarship can establish about it, and what people today claim it means.
+
+## How to use this summary
+
+Treat this section as a map. Then read the chapter it points to, and check the sources in the citation list before you repeat any claim.`},
+{part:"Start here", id:"principles", title:"Open mind, checked sources, educated faith", md:`# Open mind, checked sources, educated faith
+
+## Keep an open mind
+
+An open mind is willing to change its view when better evidence arrives, and equally willing to test ideas it already likes. Open-mindedness does not mean believing everything. It means weighing claims honestly.
+
+## Check every source
+
+- Who wrote it, and when?
+- What evidence do they give, and can you see it?
+- Is it a primary source (the text, the artifact, the record) or a secondary one (someone describing it)?
+- Do independent scholars agree, and when they disagree, do they say why?
+- Does the source have a reason to want you to believe it?
+
+## Hearsay is not proof
+
+Hearsay is repeating what someone else said without having seen the evidence. It spreads fast because it is easy to share, and it often goes wrong in small ways that grow with each retelling. Treat a secondhand claim as an unverified lead until you trace it to its origin. This applies to this viewer as well, including the sections supplied by the author.
+
+## Blind faith and educated faith
+
+**Blind faith** is belief held without examination, without reasons the holder could explain, and without any willingness to change. It is unsafe because nothing can correct it, which means it can be exploited by whoever speaks with the most confidence.
+
+**Educated faith** is belief held by someone who knows the reasons for it, has examined the strongest objections, and stays willing to revise the details when the evidence changes. Its core commitments can be deep and personal. Historical inquiry and faith can coexist: history can test what a text says about the past, while faith can rest on meanings that history alone cannot measure.
+
+This distinction does not say which religious beliefs are true. Believers and non-believers can each practice either kind of faith. Historical method can check dates, places, texts and archaeological finds. It cannot settle questions of miracle or ultimate meaning, and this viewer does not try to.
+
+## A practical check
+
+Before you accept or repeat a claim, ask: What is the evidence? Who checked it? What would change my mind? If you cannot answer the first two, hold the claim loosely.`},
+{part:"Start here", id:"sheep", title:"Sheep or followers?", md:`# Sheep or followers?
+
+This distinction is a way of thinking about how people hold beliefs. It is not a judgment about anyone's worth.
+
+## Sheep follow the flock
+
+A sheep follows whoever is in front and does not ask where the path leads or why. Its trust goes to the loudest voice, the largest crowd or the most respected figure, and it moves when they move. Sheep behavior is the risk this viewer is built to resist: accepting a story because everyone repeats it, because an authority says so, or because questioning it feels disloyal or dangerous.
+
+## Followers follow with understanding
+
+A follower also trusts a teacher, a tradition or a community. The difference is that a follower brings their own judgment. They learn the reasons, check sources, compare claims with evidence and ask questions. A follower can still choose to trust and can hold deep faith, but the trust is informed and can be revised.
+
+## The pattern is not only religious
+
+The same pattern applies to anyone. People who reject all religion can follow blindly too, repeating a viral claim or a favorite commentator without checking, simply because the group they belong to agrees. Skepticism is not the same as independent thinking. Ask of any group, including the one this document might attract: do its members check claims, or only repeat them?
+
+## A quick test
+
+- Can you explain why you believe what you believe, in your own words?
+- Do you know the strongest argument against it, and can you state it fairly?
+- Would you change your mind if the evidence changed?
+- Do you know where the claim came from?
+
+If you can answer yes to these, you are following with understanding. If not, that is a place to start reading, not a reason for shame.`},
+
+{part:"Start here", id:"common", title:"Differences that bring us together", md:`# Differences that bring us together
+
+## Shared roots, different branches
+
+Many traditions in this document grew from the same soil. The flood story appears in Sumerian, Akkadian and Hebrew texts [[day]]. Sacred meals with bread and drink appear across the ancient Near East, the Jewish Passover and the Christian Eucharist [[marcus]]. Adam, Eve, Cain and Abel, and the garden of Eden belong to stories that were retold, debated and reshaped for thousands of years. When people share a root, their differences are often different answers to the same questions.
+
+## Differences are worth studying
+
+Each culture asks what the world is, why suffering exists, how to live justly, and what happens after death. Their answers differ, and those differences are the record of human thought in many places. Learning another tradition's reasons makes your own understanding deeper, whether or not you adopt them.
+
+## Disagreement does not require contempt
+
+Two people can disagree about God, history or morality and still treat each other with respect. Disagreement is healthy when both sides state each other's position fairly, admit what they do not know, and keep the conversation going. It becomes harmful when difference is used as a reason to dehumanize or exclude.
+
+## The lesson of history
+
+The manuscript's central finding is that traditions borrowed, adapted and argued with one another. No faith developed in isolation. Groups that once looked utterly separate often turn out to share ancestors, vocabulary and symbols. Dividing people by religion, when the record shows so much exchange, is itself a kind of blind following: it repeats an inherited boundary without asking where it came from.
+
+## What to take from this
+
+Let differences draw you into questions rather than walls. Ask what another community values and why. Look for what you share, such as care for children, the wish for justice, the search for meaning and the experience of loss. The variety of human cultures is not a problem to be solved. It is much of what makes the human story rich, and it is worth protecting.`},
+{part:"Introduction", id:"premise", title:"Research premise", md:`# Research premise
+
+Religious traditions do not develop in sealed containers. Ancient communities traded, migrated, conquered one another, translated texts, adopted rituals, reinterpreted foreign gods, and inherited stories through oral and written traditions. A story could survive the collapse of the civilization that first recorded it, pass into another language, acquire a new meaning, and appear in a religious collection presented as part of a different history.
+
+That is not an extraordinary claim. It is how cultural history works. The ancient Near East gives especially clear examples: Mesopotamian flood traditions predate the biblical flood narrative [[day]], and Babylonian creation literature gives important context for Genesis [[carr2020]].
+
+## The central proposition
+
+The Hebrew Bible and the Christian Bible are layered literary collections written within changing Near Eastern, Mediterranean, Persian, Hellenistic, Roman and European environments. This does **not** mean every biblical story was copied from Sumer. It means biblical literature belongs to a world in which older and contemporary traditions already existed, and some of them can be compared with real precision.`, deep:`### Deep dive: why the premise matters
+The manuscript's method rests on one principle: separate what a text says from what later readers say it means. Most public disputes about "the Bible and ancient myth" collapse those two layers. The premise asks readers to keep them apart before any comparison begins.
+
+**Questions to test yourself on:** Could two stories share a motif without one depending on the other? What would count as evidence of transmission rather than resemblance?`},
+
+{part:"Introduction", id:"howto", title:"How to read the comparisons", md:`# How to read the comparisons
+
+Every comparison in the manuscript falls into one of five classes. The class matters more than the similarity itself.
+
+| Classification | Meaning | What it establishes |
+|---|---|---|
+| Documented literary relationship | A later text demonstrably reworks an earlier text | A real historical relationship |
+| Strong cultural overlap | Shared imagery, vocabulary and structure in a connected region | Shared inheritance is likely |
+| Probable influence | Contact supports influence, but the route is uncertain | A plausible connection |
+| Thematic parallel | Similar subjects or motifs | Useful comparison, no proven borrowing |
+| Speculative claim | Insufficient chronological, textual or archaeological support | Should not be presented as history |
+
+A similarity becomes more significant when several distinctive details occur in the same sequence, when the older source is earlier, and when a plausible route of transmission exists. A shared flood alone proves little. A flood with divine deliberation, a chosen survivor, a built vessel, animals preserved, birds sent out, a landing and a sacrifice afterward is a different kind of evidence.`},
+
+{part:"Part I", id:"sumer", title:"Sumer and the Mesopotamian religious world", md:`# Sumer and the Mesopotamian religious world
+
+Sumer developed in southern Mesopotamia, in modern southern Iraq, during the fourth and third millennia BCE. Its cities included Uruk, Ur, Eridu, Nippur, Lagash, Kish and Shuruppak. Sumerian civilization produced writing, monumental temples, administrative institutions and an extensive literature [[uchicago]].
+
+Sumerian and Akkadian are not interchangeable. Sumerian was the language of the Sumerians. Akkadian was a Semitic language used by Akkadian, Babylonian and Assyrian communities. Many famous works survive in Akkadian versions that preserve older traditions. The *Epic of Gilgamesh* is the standard example.
+
+Temples were major economic and administrative institutions. They held land, managed labor and received offerings. Gods were understood as powerful beings whose favor affected harvests, political legitimacy, war, health and the fate of cities. Their identities and relationships shifted between cities and centuries.
+
+Before any text, human communities already had ritual and sacred architecture. Göbekli Tepe in southeastern Anatolia shows monumental ritual building before urban states and writing. It cannot tell us which stories people told, only that ritual life is older than the first surviving scripts.`},
+
+{part:"Part II", id:"creation", title:"Creation of humanity: Atrahasis, Enki and Ninmah, Genesis", md:`# Creation of humanity
+
+In the Atrahasis Epic, lesser gods are burdened with labor that maintains the divine order. Their revolt leads to the creation of humanity to take over that work [[cambridgeCompanion]]. Human material involves clay mixed with divine elements. In Enki and Ninmah, human bodies are fashioned through divine action.
+
+Genesis contains two accounts. In Genesis 1, God creates through sovereign speech, humanity is made in the divine image and given dominion, and creation is declared good. In Genesis 2, a human is formed from the dust, God breathes life into him, and a garden is established [[biblegateway]].
+
+| Element | Mesopotamian traditions | Genesis |
+|---|---|---|
+| Material | Clay with divine elements | Dust of the ground |
+| Creator | Several divine figures in some texts | One sovereign God |
+| Human purpose | Labor for the gods | Stewardship within creation |
+| Human status | Servants in a divine hierarchy | Made in God's image |
+
+The shared subject is clear: a god makes humanity from earthly material, and the question of why humans exist is asked. Genesis changes the framework. Humanity is not created to relieve overworked gods but is given a distinctive place in the created order. David M. Carr's study of Genesis 1-11 examines the relationship between Genesis and Enuma Elish and other Mesopotamian cosmologies [[carr2020]]. The assessment is strong cultural overlap, not a claim that Genesis copies one composition.`, deep:`### Deep dive: reading Genesis 1 against Enuma Elish
+Enuma Elish presents creation as the outcome of divine conflict, with Marduk's victory producing the cosmos. Genesis 1 presents creation through speech and ordering, without a battle and without rival gods. Several scholars read Genesis 1 as a deliberate response to Babylonian cosmology, reworking familiar elements (waters, ordering, a sanctioned human role) while rejecting its theology [[carr2020]].
+
+**Primary texts to read:** Enuma Elish (tablets I and VII), Genesis 1-2.`},
+
+{part:"Part II", id:"eden", title:"Eden, Dilmun, Adapa and the lost immortality", md:`# Eden, Dilmun, Adapa and the lost immortality
+
+This comparison involves several separate Mesopotamian stories, which should not be merged into one supposed original Eden.
+
+In Enki and Ninhursag, Dilmun is a pure and sacred land transformed by divine action. Enki provides fresh water and plants. He eats plants he should not eat, provoking Ninhursag's anger and a curse of illness.
+
+In the Adapa story, a wise human associated with Ea is summoned to heaven after an incident involving the South Wind. Ea warns him about food and drink. Adapa refuses the offered food and water, believing them dangerous, and loses the chance of immortality.
+
+In the Epic of Gilgamesh, after Enkidu dies, Gilgamesh obtains a plant that restores youth. A serpent steals it while he bathes [[cambridgeCompanion]].
+
+Genesis describes a prepared garden, a forbidden tree, a serpent, the acquisition of knowledge, expulsion, and loss of access to the tree of life [[biblegateway]].
+
+These stories share sacred gardens, forbidden consumption, serpents, divine knowledge and the limits on human access to divine life. They do not establish that Eden is a rewrite of one specific composition. The stronger claim is that Genesis participates in an older regional conversation.`, deep:`### Deep dive: the forbidden-food motif
+Forbidden food appears in Dilmun, Adapa and Eden, but the consequence differs in each. Adapa's refusal costs him immortality by his own choice on Ea's advice. In Genesis the consequence falls on the human pair and is framed as a loss of access, not a curse on the ground alone. Later Christian readings developed original sin from this material. The doctrine should not be projected backward into the older stories [[smith]].`},
+
+{part:"Part II", id:"flood", title:"The Great Flood: Ziusudra, Atrahasis, Gilgamesh and Noah", md:`# The Great Flood
+
+This is the strongest example of Mesopotamian and biblical overlap, because the flood traditions share a large set of specific narrative details [[day]].
+
+In the Sumerian tradition, the gods decide to destroy humanity. Enki warns Ziusudra, who builds a vessel and survives. Sacrifice follows and the survivor is rewarded. In the Akkadian Atrahasis Epic, the gods are disturbed by the noise of humanity, the population is destroyed, Ea warns Atrahasis, and he survives in a vessel. In Tablet XI of the standard Babylonian Gilgamesh, Utnapishtim describes how he survived. In Genesis 6-9, God warns Noah, who builds an ark, preserves his family and animals, waits out the flood, offers a sacrifice, and receives a covenant with a sign.
+
+| Narrative feature | Mesopotamian accounts | Genesis |
+|---|---|---|
+| Divine decision | Gods resolve to destroy humanity | God resolves to destroy humanity |
+| Warning | Enki or Ea warns the survivor | God warns Noah |
+| Vessel | Constructed boat | Ark |
+| Preservation | Human and animal life | Family and animal life |
+| Birds | Released to test conditions (Gilgamesh) | Released to test the waters |
+| Landing | Vessel comes to rest | Ark rests on the mountains of Ararat |
+| Offering | Survivor sacrifices | Noah sacrifices |
+| Aftermath | Survivor receives exceptional status | God establishes a covenant |
+
+The bird sequence matters most. A sequence of releasing birds to learn whether the waters have receded, in a flood narrative, is a specific shared function rather than a generic image. The biblical version changes the theology. In the Mesopotamian accounts the gods can be irritable, impulsive and divided. In Genesis one sovereign God judges by moral standards and enters a covenant. Genesis is not simply Utnapishtim with a new name. It belongs to a literary environment where Mesopotamian flood accounts were already available for adaptation.`, deep:`### Deep dive: the chronology of the flood texts
+The Old Babylonian Atrahasis composition is generally dated to the second millennium BCE, with a surviving version commonly associated with the eighteenth century BCE. The Sumerian flood tradition survives in a fragmentary tablet that is later than the presumed origin of the tradition. The standard Babylonian Gilgamesh version has a long editorial history. The biblical flood narrative is also a composite. Dating a manuscript is not the same as dating a story, so each claim of priority needs both dates.
+
+**Comparative study:** John Day's chapter treats Genesis 6-8 directly against the Sumerian, Atrahasis and Gilgamesh accounts [[day]].`},
+
+{part:"Part II", id:"cain", title:"Cain and Abel and the shepherd and the farmer", md:`# Cain and Abel and the shepherd and the farmer
+
+The Sumerian composition *The Debate Between the Shepherd and the Farmer* stages a dispute between Dumuzi, a shepherd, and Enkimdu, a farmer, each arguing over the value of their products and offerings.
+
+In Genesis 4, Cain works the ground and Abel keeps flocks. Both bring offerings. One is accepted and the other is not. Cain kills Abel and is sent into exile [[biblegateway]].
+
+The occupational contrast and the question of offerings are shared. The plots are not. The Sumerian text is a debate, not a murder. Occupational and offering motifs overlap, but no direct borrowing is established. The comparison shows that tension between farming and herding was already a literary theme in Mesopotamia.`},
+
+{part:"Part II", id:"babel", title:"Babel and Enmerkar and the Lord of Aratta", md:`# Babel and Enmerkar and the Lord of Aratta
+
+The Sumerian composition *Enmerkar and the Lord of Aratta* contains a passage in which the whole world speaks one language, and the language is disrupted. The surrounding story concerns political rivalry between Enmerkar and Aratta and a divine appeal [[cambridgeCompanion]].
+
+Genesis 11 describes humanity speaking one language, building a city and tower, and being dispersed when God confuses their speech [[biblegateway]].
+
+The shared element is a single common language followed by divine disruption. The purpose differs. Genesis uses linguistic division to explain dispersal and the limits of human ambition. The assessment is a strong motif-level parallel. A claim of direct textual borrowing needs more evidence than the language motif alone.`},
+
+{part:"Part II", id:"job", title:"Job and Mesopotamian wisdom on undeserved suffering", md:`# Job and Mesopotamian wisdom on undeserved suffering
+
+One of the oldest religious questions is why a person who has done nothing wrong suffers. Mesopotamian wisdom literature addressed it long before the surviving Book of Job.
+
+*A Man and His God* concerns an individual who suffers and seeks divine restoration. *Ludlul bel nemeqi*, sometimes called the Babylonian Job, describes a man who believes he has acted properly, suffers severely, and struggles to understand why divine favor has been withdrawn. *The Babylonian Theodicy* is a dialogue about suffering, justice and the mismatch between moral conduct and experience [[cambridgeCompanion]].
+
+In the biblical Book of Job, a righteous man suffers, his friends offer traditional moral explanations, and Job rejects them. The text challenges the assumption that suffering always signals personal wrongdoing [[biblegateway]].
+
+Both traditions allow that the righteous can suffer and that divine justice is not always visible. The existence of earlier works does not prove that Job copied any of them. It shows the problem was already deeply explored in the region.`},
+
+{part:"Part II", id:"law", title:"Mesopotamian law and the laws of Moses", md:`# Mesopotamian law and the laws of Moses
+
+Written law codes existed in Mesopotamia centuries before the traditional setting of Moses. The Laws of Ur-Nammu, the Laws of Lipit-Ishtar, the Laws of Eshnunna and the Code of Hammurabi address property, marriage, inheritance, injury, compensation, agricultural obligations, labor, slavery and family responsibilities [[uchicago]].
+
+Biblical law in Exodus 20-23, Leviticus and Deuteronomy covers similar subjects. The famous principle of proportional retaliation, often summarized as an eye for an eye, appears in both traditions. The phrase is not evidence that the Bible invented the idea.
+
+The difference lies in framing. Biblical law is integrated into a covenantal relationship with a deity. It is presented as Israel's relationship with God, not only as civil administration.
+
+The conclusion: biblical legal thought developed in a region where written law, royal justice, compensation rules and divine authorization were already established. The existence of Hammurabi does not mean every biblical law was copied from it.`},
+
+{part:"Part III", id:"dumuzi", title:"Inanna, Dumuzi and the descent into the underworld", md:`# Inanna, Dumuzi and the descent into the underworld
+
+Inanna, later Ishtar in Akkadian, was one of the most important deities in Mesopotamia. Her mythology concerns sexuality, fertility, political power, war and the underworld.
+
+In *The Descent of Inanna*, she passes the gates of the underworld, is stripped of her regalia, and comes under the authority of Ereshkigal. Her return requires other divine intervention and carries consequences. Dumuzi is later associated with the underworld through an arrangement in which he and his sister Geshtinanna alternate periods there.
+
+Why do people compare Dumuzi with Jesus? The comparison rests on a broad pattern: a divine figure linked to death, a central underworld narrative, a change in condition, and a connection between death and renewal. The comparison is understandable but often made carelessly.
+
+The differences are large. Dumuzi belongs to a polytheistic system tied to fertility and seasonal cycles. The Christian resurrection is tied to sin, salvation and Jewish monotheism, and it is not a crucifixion story. No demonstrated textual chain connects Dumuzi to the Gospels. The comparison helps in studying the ancient Mediterranean environment. It is not a proven genealogy of the resurrection.`},
+
+{part:"Part III", id:"meals", title:"Bread, beer, wine and sacred meals", md:`# Bread, beer, wine and sacred meals
+
+Bread and beer were central to everyday Mesopotamian life and to religious offerings. Temple records and texts document food and drink provided to deities. The Sumerian composition *Inanna and Enki* includes a scene of hospitality in which beer is served. Communal meals were a major part of religious and political life throughout the region.
+
+The Christian Last Supper must be read within Jewish meal traditions. The Synoptic Gospels frame it in relation to Passover, while John presents a different chronology. Joel Marcus's study on Passover and the Last Supper stresses the Jewish ritual context [[marcus]].
+
+Paul's First Letter to the Corinthians contains one of the earliest written discussions of the Eucharist [[biblegateway]].
+
+Three claims must be kept apart:
+1. Communal ceremonial meals existed long before Christianity. This is established.
+2. Bread and beer were used in Mesopotamian religious contexts. This is established.
+3. Sumerians performed a Eucharist in which bread represented a god's body and drink its blood, in the Christian sense. This has not been established.
+
+The ritual ingredients are older than Christianity. The specifically Christian interpretation belongs to early Christian theology, rooted in Jewish tradition and the Jesus movement.`},
+
+{part:"Part IV", id:"canaan", title:"Canaanite religion and the Ugaritic texts", md:`# Canaanite religion and the Ugaritic texts
+
+The ancient Israelites did not develop in a cultural vacuum. They emerged within Canaan, whose peoples shared languages, customs, imagery and political structures with their neighbors. The Ugaritic texts from Ras Shamra in modern Syria preserve a large body of West Semitic religious literature from the Late Bronze Age [[smith]].
+
+Major Canaanite figures include El, the senior god; Baal (Hadad), associated with storms, rain, kingship and war; Asherah, a mother goddess and consort; Anat, Astarte, Mot (death) and Yam (sea and chaotic waters).
+
+The divine name El and compounds such as Elohim, El Shaddai and El Elyon appear in the Hebrew Bible. This shows that biblical language developed within a Semitic religious environment. It does not prove that every biblical reference to God is the Canaanite god El under another name [[noll]].
+
+Ugaritic literature describes a divine assembly. Psalm 82, Psalm 89, 1 Kings 22 and Job 1-2 use divine council imagery, often reinterpreted within a biblical framework.
+
+Baal was a storm and fertility god. Yahweh also appears in biblical poetry with storm and thunder imagery. The biblical texts criticize Baal worship, yet they sometimes share vocabulary with the wider region. Inscriptions from Kuntillet Ajrud and Khirbet el-Qom, which mention Yahweh and Asherah, show that Israelite practice was not always the exclusive monotheism later writers preferred. Their interpretation is debated [[israelite]].`},
+
+{part:"Part IV", id:"monotheism", title:"Yahweh, monolatry and the development of monotheism", md:`# Yahweh, monolatry and the development of monotheism
+
+The idea that ancient Israelite religion always looked like later Jewish monotheism is too simple. Analytical categories help:
+
+- **Polytheism:** belief in many gods.
+- **Monolatry:** worship of one god without denying others exist.
+- **Henotheism:** one deity supreme while other divine beings are acknowledged.
+- **Monotheism:** only one God exists, or only one deity is ultimately worthy of worship, depending on the formulation.
+
+These are analytical tools. Ancient communities did not use these labels.
+
+Some biblical passages assume other divine beings. Others condemn their worship. Still others insist that Yahweh alone is God. The text preserves evidence of development and argument. Repeated condemnations of Baal worship, the golden calf narrative, the reforms of Hezekiah and Josiah, and polemics against Asherah imagery show that these practices were live concerns.
+
+A tradition can preserve the record of its own disagreements. The Hebrew Bible does this: the final form presents a strong theological position while retaining older and competing material.`},
+
+{part:"Part IV", id:"exile", title:"The Babylonian Exile and the transformation of identity", md:`# The Babylonian Exile and the transformation of identity
+
+The Babylonian destruction of Jerusalem in 586 BCE disrupted Judah's political, religious and social structures. The temple was destroyed, the Davidic monarchy ceased in its old form, and part of the population was deported to Babylonia. Questions of identity, covenant, land and divine sovereignty became urgent.
+
+Genesis 1 has been studied against *Enuma Elish* and other cosmologies. Some scholars argue that Genesis 1 deliberately reworks Babylonian imagery while rejecting its polytheism [[carr2020]]. In Enuma Elish, Marduk's victory produces the cosmos. In Genesis, creation follows from the sovereign word of one God.
+
+In a world where Babylonian kings and temples held enormous power, a text presenting one God as sovereign over all creation made a strong claim. It did not require accepting Babylon's gods. It absorbed cosmological ideas and placed them inside a different theological system.
+
+The assessment is strong historical context, with specific literary relationships still debated.`},
+
+{part:"Part IV", id:"sargon", title:"The Sargon birth legend and the story of Moses", md:`# The Sargon birth legend and the story of Moses
+
+The Birth Legend of Sargon of Akkad describes a future ruler as an infant placed in a vessel and set on a river. He is found, raised by another person, and rises to power.
+
+Exodus 2:1-10 contains recognizable parallels. A child is threatened by a ruling power. He is placed in a basket among the waters. He is discovered and raised in a household connected to royal power. He later becomes a major leader [[biblegateway]].
+
+The similarities are notable, but the differences matter. Moses is a Hebrew child under Pharaoh's decree, and his later role is as deliverer and lawgiver, not as king. The surviving Sargon texts are much later than Sargon himself. Scholars disagree about whether the Moses story depends on the Sargon story or both draw on a shared motif tradition [[cambridgeCompanion]]. The strong narrative parallel is established. The route of influence is not.`},
+
+{part:"Part V", id:"persia", title:"Persia, Zoroastrianism, angels and Satan", md:`# Persia, Zoroastrianism, angels and Satan
+
+The Persian conquest of Babylon in 539 BCE created a new environment for Jewish communities. The Persian Empire let subject peoples keep local religious identities. Jewish thought developed through the Persian and Hellenistic periods in relation to ideas about angels, demons, cosmic conflict, resurrection, judgment and the end of history.
+
+Zoroastrianism, linked to Zarathustra and ancient Iran, centers on Ahura Mazda, the opposition of asha (truth and order) and druj (deception and disorder), cosmic struggle, final judgment and restoration. Scholars debate how far Iranian ideas shaped Jewish thought. Possible areas include angels, demons, a cosmic adversary, resurrection and apocalyptic expectation [[penslar]].
+
+Caution is needed. Not every idea came from Persia. Some have earlier roots in Israelite and Near Eastern traditions. The biblical word satan is used in several ways, including for an accuser figure. The later Christian Devil is not identical to every earlier use. The development of Satan as a cosmic opponent is especially visible in Second Temple literature such as 1 Enoch, which explores the Watchers, angelic rebellion and forbidden knowledge.`},
+
+{part:"Part V", id:"greece", title:"Greek language, philosophy and the Logos", md:`# Greek language, philosophy and the Logos
+
+Alexander's conquests spread Greek language and culture across the eastern Mediterranean and Near East. The result was not the replacement of local religions but a complex exchange.
+
+Jewish communities adopted Greek. The Septuagint, a Greek translation of Jewish scripture, became central to early Christianity and shaped how the Old Testament was read.
+
+Platonic concepts of the visible and intelligible worlds, the soul and the ultimate source of reality influenced later Christian theologians. Stoic language about reason, natural order and virtue overlapped with early Christian writing.
+
+The Logos had a complex history in Greek philosophy and Hellenistic Judaism. The Gospel of John opens with it: the Word was in the beginning, with God, and was God [[biblegateway]]. The Christian interpretation is distinctive, but it developed in a Greek-speaking world where the term already carried philosophical weight.`},
+
+{part:"Part VI", id:"gnostic", title:"Gnosticism and the Nag Hammadi library", md:`# Gnosticism and the Nag Hammadi library
+
+Gnosticism is a modern label for a range of ancient movements, prominent in the first centuries CE. The word comes from the Greek gnosis, knowledge. There was no single Gnostic church or doctrine [[iep]].
+
+Common themes in some systems include a supreme transcendent God, a lower creator called the Demiurge, spiritual beings or archons, a divine spark trapped in matter, salvation through knowledge, and reinterpretation of Genesis. In some texts the creator is ignorant or hostile, the serpent awakens knowledge, and material existence is a prison.
+
+The Nag Hammadi codices, found in Egypt in 1945, include the Gospel of Thomas (sayings without a passion narrative), the Gospel of Philip, the Gospel of Truth, the Apocryphon of John and the Hypostasis of the Archons. Some are explicitly Gnostic. Others reflect different forms of early Christian thought [[iep]].
+
+Exclusion was a process, not one decision. It involved liturgical use, claims of apostolic authority, theological compatibility, geographic acceptance and institutional recognition. The result should not be reduced to a single secret meeting.`, deep:`### Deep dive: the Demiurge and Genesis
+The Gnostic reading of Genesis reverses the moral hierarchy. The creator who forbids knowledge becomes the lesser power, and the serpent who offers it becomes a teacher. Orthodox writers rejected this reading, and the two readings show how the same scriptural world can support opposite theologies [[iep]].
+
+**Read directly:** Apocryphon of John, Hypostasis of the Archons, and Genesis 2-3 side by side.`},
+
+{part:"Part VI", id:"christianity", title:"Christianity from Second Temple Judaism", md:`# Christianity from Second Temple Judaism
+
+Christianity did not begin as a separate religion. Jesus and his first followers were Jews. The earliest movement emerged in first-century Judaism, with its Pharisees, Sadducees, apocalyptic groups, Temple worship, diaspora communities and varied messianic hopes.
+
+The Gospels are theological narratives about Jesus, not neutral biographies. They preserve traditions about his life while reflecting the concerns of the communities that composed them. Paul's letters are among the earliest surviving Christian writings and predate the Gospels in their surviving forms.
+
+The resurrection was proclaimed within Jewish expectations of resurrection and judgment. Daniel 12 is an important source for this idea [[biblegateway]].
+
+Comparisons with Osiris, Dumuzi, Attis, Adonis and Dionysus are common. They must be handled carefully. Osiris is restored and rules the underworld. He does not return to ordinary life in the way Christian resurrection theology describes. The popular idea of a universal dying-and-rising god pattern has been heavily criticized because it merges very different narratives. The existence of older stories about divine death does not by itself show that the Christian resurrection was copied from them.`},
+
+{part:"Part VI", id:"eucharist", title:"The Last Supper and the Eucharist", md:`# The Last Supper and the Eucharist
+
+The Christian Eucharist grew out of Jewish meal traditions, Passover symbolism, early communal worship, and interpretation of Jesus's death in terms of covenant and sacrifice. The chronology of the Last Supper relative to Passover remains debated, and the Synoptics and John differ [[marcus]].
+
+In the New Testament, bread is identified with Jesus's body and the cup with his blood and the covenant [[biblegateway]]. Early communities did not share one language or practice. Later traditions developed distinct accounts of Christ's presence, sacrifice, memorial, priesthood and liturgical authority. The Eucharist became one of the defining practices of institutional Christianity.
+
+The Christian ritual is not isolated from older sacred meals. Its specific theology is not a direct continuation of Sumerian beer offerings. The most immediate context is Jewish ritual and early Christian belief.`, deep:`### Deep dive: Passover and the Last Supper
+Joel Marcus's study argues for reading the Last Supper inside its Passover context rather than only through Greco-Roman or Mesopotamian parallels [[marcus]]. The debate over whether the Synoptic meal was a Passover meal or was set before Passover is one of the main chronological questions in the field.`},
+
+{part:"Part VII", id:"nicaea", title:"Constantine, Nicaea and the canon", md:`# Constantine, Nicaea and the canon
+
+Constantine became emperor in 306 CE. After the battle at the Milvian Bridge in 312, the Edict of Milan in 313 granted toleration to Christianity. He supported churches and intervened in disputes. Imperial patronage changed the scale of Christian organization, property, clerical status and the ability to hold large councils.
+
+The Council of Nicaea met in 325 CE to address the Arian controversy over the relationship between the Father and the Son. It produced a creed that became foundational for later orthodoxy.
+
+Nicaea did **not** select the New Testament canon. That popular claim lacks historical support. A 2025 study by Riemer Roukema and Christoph B. Heikens examines this misconception [[roukema]].
+
+The canon developed through recognition, dispute and institutional consolidation. Athanasius's Festal Letter 39, written in 367 CE, lists the 27 books now standard [[iep]]. Its existence shows the list was in circulation, not that it was universal everywhere that year. Books like Hebrews, James, Jude, 2 Peter, 2-3 John and Revelation were disputed for longer.
+
+Four things must be kept distinct: a community using a text, a theologian recommending it, a regional church recognizing it, and a wider institution fixing a collection.`},
+
+{part:"Part VIII", id:"roman", title:"Roman, Egyptian, mystery and Germanic religion", md:`# Roman, Egyptian, mystery and Germanic religion
+
+Roman religion was diverse: state cults, household worship, imperial cults, local and imported deities, mystery cults and philosophy. People could join several practices. Christianity's claim of exclusive allegiance created tension. After imperial support, traditional cults lost their institutional standing, and some practices were replaced or absorbed.
+
+Egyptian comparisons usually involve Osiris (death and restoration), Isis (protection and motherhood), Horus (divine kingship) and judgment after death, where the heart is weighed against Ma'at's feather. These similarities do not establish that Christianity copied its central doctrines. Osiris remains ruler of the underworld. The comparison helps describe the wider religious world without making Christianity Egyptian religion renamed.
+
+Greek mystery religions, including Eleusinian, Dionysian, Orphic and Mithraic cults, emphasized initiation, ritual purification, sacred meals and promises about the afterlife. Christianity spread among people familiar with these ideas. That does not mean baptism or the Eucharist were copied from a mystery cult. Their origins must be traced through Christian evidence and Jewish context.
+
+Germanic paganism is known mainly from Norse sources written after Christianization. Odin, Thor, Freyja, Freyr, Tyr, Baldr and Loki appear there. Christianization happened through kings, missionaries, trade, marriage and warfare, and it often reused existing sacred sites and festivals. The claim that every Christmas custom is a stolen pagan festival is too simple. The date of December 25 has several proposed explanations and no single accepted one.`},
+
+{part:"Part IX", id:"anglo", title:"Anglo-Saxon England and the conversion", md:`# Anglo-Saxon England and the conversion
+
+The Gregorian mission arrived in Kent in 597 CE, led by Augustine of Canterbury. King Æthelberht was married to Bertha, a Christian Frankish princess, which helped create the context for the mission.
+
+A king's conversion gave missionaries protection, land, resources and access to the royal household. It did not automatically convert every subject. Jordan Tardif's study of Anglo-Saxon laity emphasizes that royal conversion was important but insufficient to explain the wider change [[tardif]].
+
+Pope Gregory the Great's letter to the missionary Mellitus advised that some pagan temples be converted into churches rather than destroyed, and that feasting customs be redirected toward Christian celebrations. This is direct evidence of religious adaptation. It was not always peaceful. Political pressure, destruction of objects and legal restrictions also occurred [[chaney]].
+
+Christian institutions reshaped literacy, education, law, burial, monastic life, art, historical writing and royal administration. The Anglo-Saxon Chronicle and Bede's Ecclesiastical History of the English People record this process, but both were written by people with their own interests and theology. Their entries should be compared with other evidence.
+
+William A. Chaney's work emphasizes how local Germanic culture shaped the form Christianity took after conversion [[chaney]].`},
+
+{part:"Part X", id:"medieval", title:"The medieval Church, the Great Schism and the Reformation", md:`# The medieval Church, the Great Schism and the Reformation
+
+After the Christianization of much of Europe, Christianity became a network of powerful institutions. The medieval Church shaped education, law, political legitimacy, land ownership, marriage, inheritance, art, architecture, charity and monasticism. It had clerical hierarchies, courts, landholdings and financial resources. Relics and pilgrimage tied communities to sacred figures and carried economic weight.
+
+The division between East and West developed over centuries, over language, theology, liturgy, the role of the bishop of Rome and the relation of church to emperor. 1054 is the traditional date of the Great Schism, though the split was gradual.
+
+The Reformation of the sixteenth century, begun by Martin Luther's criticism of indulgences, grace and church authority, fragmented western Christian authority. Lutheran, Reformed, Anglican and Anabaptist traditions formed. Vernacular translation spread scripture to more readers and also multiplied interpretive disputes. A shared scriptural collection did not produce a single outcome.`},
+
+{part:"Part XI", id:"zionism", title:"Ancient Israel, modern Zionism and biblical land claims", md:`# Ancient Israel, modern Zionism and biblical land claims
+
+This subject requires careful terms. Ancient Israel refers to the Iron Age kingdoms of the Levant. Judah is the kingdom centered on Jerusalem. Judaism is the religious tradition that developed from Israelite religion. Zionism is a modern nationalist movement that advocated a Jewish national home in the historic Land of Israel. Christian Zionism is Christian support for Jewish sovereignty or the State of Israel, often tied to biblical prophecy.
+
+Modern Zionism is not an ancient Sumerian religion, nor a continuation of Judah's political system. It emerged in the nineteenth century from European nationalism, antisemitism, pogroms, emancipation debates and national revival. Theodor Herzl was a leading figure, and the First Zionist Congress met in Basel in 1897. The movement had religious, cultural, labor, revisionist and political currents, and many Jews opposed it. Derek Penslar and Alexander Kaye describe Zionism as a Jewish nationalism shaped by persecution and modern political conditions [[penslar]].
+
+Biblical land promises appear in Genesis 12, 15 and 17, and in Exodus, Deuteronomy and the historical and prophetic books [[biblegateway]]. These are theological claims within a covenant framework. They are not by themselves modern legal title. Modern territorial arguments need historical, legal, diplomatic and political analysis.
+
+Christian Zionism is a separate but connected movement. Some nineteenth-century Protestant thinkers in Britain and America supported Jewish restoration to Palestine out of biblical prophecy. Yaakov Ariel documents the link between Christian messianic expectation and political support for a Jewish commonwealth [[ariel2]]. Christian and Jewish Zionists can support similar outcomes for different reasons. Sean Durbin's study traces modern Christian Zionism's prophetic reading of Israel [[durbin]].
+
+The State of Israel was established in 1948 after Ottoman rule, British mandate policy, the First World War, the Balfour Declaration, Arab Palestinian opposition, the Holocaust and the UN partition proposal. It cannot be reduced to the biblical narrative. Three questions should stay separate: what ancient texts say, what archaeology and scholarship establish, and what political or legal claims modern societies should recognize. The answer to one does not decide the others.`},
+
+{part:"Part XII", id:"patterns", title:"Recurring patterns: inheritance, reinterpretation and institutions", md:`# Recurring patterns
+
+Across these traditions several processes recur:
+
+1. **Inheritance.** A community receives stories, symbols or practices from an earlier environment.
+2. **Reinterpretation.** The material is adapted to a new theology, politics or social order.
+3. **Standardization.** Authorities promote particular texts, rituals and doctrines.
+4. **Exclusion.** Alternatives are criticized, marginalized or rejected.
+5. **Retrospective presentation.** A later community presents its final form as always having existed.
+
+The last process is the most important. A religion can develop over centuries and then describe itself as timeless. That is a theological claim about continuity, not a literal account of development.
+
+## Translation
+
+Translation is never neutral. Hebrew to Greek, Greek to Latin, and Latin to vernacular languages all shift meaning. *Sheol* is not the later concept of Hell. *Hades* and *Gehenna* are not interchangeable. *Pneuma* can mean spirit, breath or wind. Later doctrine sometimes depends on a translation choice rather than the oldest text.
+
+## Institutions
+
+Religious institutions decide what may be taught, which texts are read publicly, which rituals are authorized and who may interpret doctrine. Institutions have interests and incentives that belong in historical analysis. A doctrine can be sincerely believed and still have institutional consequences. This does not prove deliberate deception.
+
+## Development versus fabrication
+
+A belief that changes over time does not prove that someone invented it to deceive. Explanations include theological development, translation, political adaptation, local influence, institutional standardization, competition, oral change, propaganda and later reconstruction. These often overlap, and each claim should be tested against the evidence.`},
+
+{part:"Part XIII", id:"claims", title:"What is established, probable and speculative", md:`# What is established, probable and speculative
+
+| Claim | Assessment | Reason |
+|---|---|---|
+| Mesopotamian flood traditions predate the biblical flood | Established | Earlier surviving literary traditions |
+| Genesis flood literature is closely related to Mesopotamian flood traditions | Strongly supported | Many narrative correspondences [[day]] |
+| Genesis 1 engages older Near Eastern cosmologies | Strong scholarly case | Literary and cosmological comparison [[carr2020]] |
+| Israelite religion developed in a Canaanite environment | Strongly supported | Textual and archaeological evidence [[smith]] |
+| All biblical stories were copied from Sumer | Unsupported | No single source explains the whole Bible |
+| Eden is a direct copy of Dilmun | Not established | Narratives differ substantially |
+| Adapa is Adam under another name | Not established | Shared motifs, different plots |
+| Cain and Abel copied from the Shepherd and Farmer debate | Not established | Motifs overlap, plots differ |
+| Dumuzi is Jesus | Unsupported as history | No demonstrated transmission |
+| Sumerian sacred meals were Christian communion | Unsupported | Ritual ingredients are not Eucharistic theology |
+| Christian resurrection developed within Jewish apocalyptic thought | Strongly supported | First-century Jewish context |
+| Gnosticism was one unified religion | Incorrect | Diverse groups and texts [[iep]] |
+| Constantine chose the New Testament canon at Nicaea | Incorrect | Canon formation was gradual [[roukema]] |
+| Anglo-Saxon conversion involved adapting local customs | Documented | Reuse and redirection of practices [[chaney]] |
+| Modern Zionism is an unchanged ancient Israelite institution | Incorrect | A modern nationalist movement [[penslar]] |
+| Christian Zionism draws on biblical prophecy | Established | Documented religious-political history [[ariel2]] |`},
+
+{part:"Part XIII", id:"timeline", title:"Master timeline", md:`# Master timeline
+
+Dates are approximate. Manuscript dates are not always the dates a story was first composed.
+
+| Period | Development | Why it matters |
+|---|---|---|
+| Before 10,000 BCE | Prehistoric ritual communities | Ritual predates writing |
+| c. 3500-3000 BCE | Early Mesopotamian writing | Administrative and literary culture begins |
+| c. 3000-2000 BCE | Sumerian city-states | Major Sumerian traditions |
+| c. 2100 BCE | Laws of Ur-Nammu | Early surviving legal collection |
+| c. 1800-1700 BCE | Old Babylonian Atrahasis | Creation and flood narratives |
+| c. 1750 BCE | Code of Hammurabi | Major legal tradition |
+| c. 1400-1200 BCE | Ugaritic literary culture | Canaanite divine council |
+| 586 BCE | Babylonian destruction of Jerusalem | Turning point for Judah |
+| 539 BCE | Persian conquest of Babylon | New setting for Jewish communities |
+| 4th c. BCE | Alexander's conquests | Hellenistic culture spreads |
+| 3rd-2nd c. BCE | Septuagint tradition | Scripture in Greek |
+| c. 30 CE | Crucifixion of Jesus | Central event for early Christianity |
+| c. 50s CE | Paul's letters | Earliest surviving Christian writings |
+| c. 70 CE | Destruction of the Second Temple | Turning point for Judaism and Christianity |
+| 1st c. CE (late) | Canonical Gospels | Written narratives of Jesus |
+| 313 CE | Edict of Milan | Toleration of Christianity |
+| 325 CE | Council of Nicaea | Doctrine concerning Christ |
+| 367 CE | Athanasius's Festal Letter 39 | Earliest list matching the 27 books |
+| 597 CE | Gregorian mission to Kent | Christianization of England begins |
+| 1054 CE | Traditional Great Schism | East-West division |
+| 16th c. CE | Protestant Reformation | Fragmentation of western authority |
+| 1897 CE | First Zionist Congress | Organized political Zionism |
+| 1917 CE | Balfour Declaration | Political history of Palestine |
+| 1948 CE | State of Israel established | National transformation |`},
+
+{part:"Part XIV", id:"fnop", title:"Fact, Not Opinion (supplied addendum)", md:`# Fact, Not Opinion (supplied addendum)
+
+This section is the supplied addendum, restated with its claims separated from its tone. The aim is the same as the rest of the manuscript: separate what can be shown from what is belief, and what is documented history from what is a modern political argument.
+
+## The Bible: history and faith
+
+Archaeology and secular history support the reality of many settings and figures in the Bible, including Jerusalem, Babylon, King David, Pontius Pilate and Herod. The Biblical Archaeology Society discusses the Tel Dan Stele and its "House of David" inscription [[bas]]. Most historians accept that Jesus of Nazareth was a real first-century figure.
+
+Miracles, spiritual meanings and theological claims such as resurrection or divine intervention are outside what historical method can test. They belong to religious faith. Historical method can say what a text claims and what evidence exists. It cannot confirm or deny a miracle.
+
+## Iran's population and its government
+
+Two things should be kept apart. The government of Iran is designated by U.S. policy and documented in congressional records as a sponsor of state-backed militant proxies [[congress]]. The population is a separate matter. The CIA World Factbook gives a population in the high ninety-millions, with most Iranians being ordinary citizens with no role in state policy [[cia]]. Repeated large protests, including in 2009, 2017-18, 2019 and 2022, show that many Iranians oppose their government's repression. Holding a government responsible does not mean blaming its people.
+
+## Ishmael and modern geopolitics
+
+The Bible associates Ishmael with peoples of Arab descent in later tradition. Iranians are mostly Persian and speak Farsi, an Indo-European language, so the ethnic and linguistic point is accurate for the majority population [[cia]]. Iran is not uniform. There are Azeri, Kurdish, Baloch and Arab-speaking communities, including Arabic speakers in Khuzestan. The accurate statement is that most Iranians are not Arabs, not that no Arab populations exist in Iran.
+
+Genesis 17:20 records God's promise to bless Ishmael and make him fruitful. The supplied quotation paraphrases the verse, so check the translation before quoting [[biblegateway]]. The text presents Ishmael as blessed, not cursed.
+
+Modern political conflict is driven by modern events. Iran and Israel maintained relations for decades after Israel's founding, and the hostility intensified after the 1979 revolution. Ancient family stories do not explain that history. Using Ishmael to justify or explain current conflict mixes theology with politics and should be treated as an interpretive claim, not a fact.`, deep:`### Deep dive: how to check a claim in this section
+1. Identify the claim as historical, theological or political.
+2. For historical claims, find the primary or scholarly source and confirm it says what is claimed.
+3. For population or ethnic data, check the current edition of the cited reference, since estimates change.
+4. For scriptural quotations, compare at least two translations.
+5. For political claims, separate the government from the people and cite a specific document.
+
+**Sources:** Biblical Archaeology Society; CIA World Factbook; U.S. Congress; Bible Gateway.`},
+
+{part:"Conclusion", id:"conclusion", title:"What the record reveals", md:`# What the record reveals
+
+The earliest Mesopotamian literature shows that many subjects later found in the Bible were explored thousands of years before the biblical authors. Human creation, divine authority, sacred gardens, forbidden knowledge, mortality, flood destruction, judgment, kingship, suffering, law and sacred meals belonged to a much older cultural world.
+
+The flood narrative is the clearest example of close literary relation [[day]]. Creation traditions, legal collections, wisdom literature and language-disruption motifs provide further evidence of a shared intellectual environment.
+
+In the Levant the relationship becomes more direct. Ugaritic texts show that ancient Israel shared language, imagery and concepts with neighboring Canaanite communities [[smith]]. Israelite monotheism developed over time and was not a fixed condition from the start.
+
+Christianity emerged from Judaism and expanded into a diverse Mediterranean world. Gnostic texts show competing interpretations of the creator, Jesus and salvation [[iep]]. The institutional Church established dominant boundaries through a long process. In Anglo-Saxon England, conversion reused sacred places and redirected older customs [[chaney]]. Modern Zionism is a separate nineteenth-century development, and Christian Zionism is a distinct religious-political interpretation [[penslar]].
+
+### The central conclusion
+
+Religious history is not a set of isolated traditions appearing independently. It is cultural inheritance, adaptation, competition, reinterpretation, institutional power and changing circumstance. That conclusion does not require assuming deliberate fabrication. It does require reading the older texts.
+
+**The oldest surviving version of a story is not automatically the final truth about it. But it is indispensable evidence when investigating where later versions came from.**`},
+
+{part:"Reference", id:"sources", title:"Source library", md:"__SOURCES__"}
+];
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const reader = $('#reader'), toc = $('#toc'), deepBtn = $('#deepBtn');
+let cur = 0, deepOn = false, storyOn = false, autoNext = false, citeOrder = {};
+let chapters = CHAPTERS;
+
+function buildSourcesMd(){
+  let s = "The following sources are cited across the manuscript. Use these links to verify every claim before quoting.\n\n";
+  Object.entries(SOURCES).forEach(([k,v])=>{
+    s += `- **${v.author}**, *${v.title}*. ${v.detail}. [${v.url}](${v.url}) (${v.kind}). ${v.note}\n`;
+  });
+  return s;
+}
+chapters = chapters.map(c => c.md === "__SOURCES__" ? {...c, md:"# Source library\n\n"+buildSourcesMd()} : c);
+
+function esc(t){return t.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+
+/* Convert [[key]] into numbered citation markers, collecting used keys in order */
+function processCites(md, ctx){
+  return md.replace(/\[\[(\w+)\]\]/g,(m,key)=>{
+    if(!SOURCES[key]) return `<sup class="cite">[?]</sup>`;
+    if(!ctx.map[key]){ ctx.list.push(key); ctx.map[key]=ctx.list.length; }
+    return `<sup class="cite"><a href="#" data-key="${key}" title="${esc(SOURCES[key].title)}">[${ctx.map[key]}]</a></sup>`;
+  });
+}
+
+function render(md){
+  const ctx = {map:{}, list:[]};
+  const withCites = processCites(md, ctx);
+  let html = (typeof marked !== 'undefined') ? marked.parse(withCites) : '<pre>'+esc(withCites)+'</pre>';
+  if (typeof DOMPurify !== 'undefined') html = DOMPurify.sanitize(html, {ADD_ATTR:['data-key','title']});
+  if (ctx.list.length){
+    html += '<div class="refs"><strong>Sources cited in this section</strong><ol>';
+    ctx.list.forEach(k=>{
+      const s=SOURCES[k];
+      html += `<li id="ref-${k}-local"><a href="#" data-key="${k}">${esc(s.author)}, <em>${esc(s.title)}</em></a>. ${esc(s.detail)}. <a href="${s.url}" target="_blank" rel="noopener">Open source</a></li>`;
+    });
+    html += '</ol></div>';
+  }
+  return html;
+}
+
+/* ============================================================
+   CHAPTER DISPLAY
+   ============================================================ */
+function buildToc(){
+  toc.innerHTML = '';
+  let lastPart = null;
+  chapters.forEach((c,i)=>{
+    if(c.part !== lastPart){ const p=document.createElement('div'); p.className='part'; p.textContent=c.part; toc.appendChild(p); lastPart=c.part; }
+    const a=document.createElement('a'); a.textContent=c.title; a.dataset.i=i; a.onclick=()=>{go(i); toc.classList.remove('open');};
+    toc.appendChild(a);
+  });
+  const jump=$('#jump'); jump.innerHTML='';
+  chapters.forEach((c,i)=>{const o=document.createElement('option'); o.value=i; o.textContent=(i+1)+'. '+c.title; jump.appendChild(o);});
+}
+
+function go(i, keepPlaying){
+  if(i<0||i>=chapters.length) return;
+  if(typeof wholeOn!=='undefined' && wholeOn){ wholeOn=false; $('#wholeBtn').classList.remove('on'); }
+  cur = i;
+  const c = chapters[i];
+  const cap = `<div class="caveat">These claims are taken directly from the citations provided for reading pleasure. Sources are given from their true base books and first mentions, not only from their modern church counterparts, though those are included as well. The comparison table and timeline show how these ideas were changed or reinterpreted from civilization to civilization and culture to culture over time.</div>`;
+  reader.innerHTML = `<div class="chapmeta">${i+1} of ${chapters.length} &middot; ${esc(c.part)}</div>` + (i===0?cap:'') + render(c.md);
+  // deep dive
+  const deepHtml = c.deep ? render(c.deep) : `<h3>Deep dive</h3><p>No extended deep dive is attached to this chapter yet. Use Load .md to add one, or see the citations below to read the primary sources directly.</p>`;
+  reader.insertAdjacentHTML('beforeend', `<section class="deep ${deepOn?'show':''}" id="deepPanel">${deepHtml}</section>`);
+  $('#jump').value = i;
+  document.querySelectorAll('nav#toc a').forEach(a=>a.classList.toggle('active', +a.dataset.i===i));
+  $('#pager').innerHTML = `<button onclick="go(${i-1})" ${i===0?'disabled':''}>&larr; Previous</button><span style="align-self:center;color:var(--muted);font-size:.85em">${i+1} / ${chapters.length}</span><button onclick="go(${i+1})" ${i===chapters.length-1?'disabled':''}>Next &rarr;</button>`;
+  main().scrollTop = 0;
+  localStorage.setItem('mdv-progress', i);
+  if(!keepPlaying) stopSpeech();
+  if(storyOn && !keepPlaying) {}
+  if(keepPlaying && playing) { currentBlocks = blocksOf(); qi=0; sayNext(); }
+}
+function main(){ return document.querySelector('main'); }
+
+/* ============================================================
+   SEARCH
+   ============================================================ */
+/* ============================================================
+   SEARCH: loose terms, synonym themes, live suggestions, section jumps
+   ============================================================ */
+const SYN = {
+  apocrypha: ['apocrypha','apocryphal','hidden','forbidden','lost','secret','non-canonical','noncanonical','excluded','deuterocanonical','nag hammadi','gospel of thomas','gospel of philip','gospel of truth','gospel of mary','enoch','jubilees'],
+  gnostic: ['gnostic','gnosticism','gnosis','demiurge','sophia','archons','nag hammadi','hypostasis','spark'],
+  reinterpretation: ['reinterpret','reinterpretation','reinterpreted','adapt','adaptation','adapted','transform','transformed','retold','retelling','changed','changes','borrowed','borrowing','evolved','evolution','rewrite','rewritten','shift','modern','church'],
+  flood: ['flood','noah','ziusudra','atrahasis','utnapishtim','ark','deluge'],
+  creation: ['creation','creator','genesis','adam','humanity','enuma elish','marduk','enki','ninmah','dust'],
+  eden: ['eden','garden','dilmun','adapa','serpent','tree of life','forbidden fruit','immortality'],
+  zionism: ['zionism','zion','herzl','balfour','christian zionism','land promise','israel','1948','mandate','basel'],
+  eucharist: ['eucharist','communion','last supper','passover','bread','wine','beer','sacred meal','sacrament'],
+  canon: ['canon','canonical','nicaea','athanasius','festal letter','scripture','septuagint'],
+  constantine: ['constantine','nicaea','milan','emperor','imperial','rome','roman','empire','milvian'],
+  monotheism: ['monotheism','monolatry','henotheism','polytheism','yahweh','baal','asherah','elohim','divine council'],
+  resurrection: ['resurrection','dumuzi','osiris','dying god','inanna','underworld','afterlife'],
+  law: ['law','laws','hammurabi','ur-nammu','code','covenant','compensation','retaliation'],
+  suffering: ['job','suffering','theodicy','ludlul','righteous','undeserved'],
+  england: ['anglo-saxon','england','bede','augustine','kent','conversion','mellitus','chronicle'],
+  faith: ['faith','sheep','follower','followers','hearsay','evidence','open mind','educated','blind','sources','verify'],
+  unity: ['unity','common ground','together','differences','shared','culture','cultures','civilization']
+};
+const LABELS = {apocrypha:'Apocrypha & hidden texts',gnostic:'Gnostic texts',reinterpretation:'Reinterpretation & adaptation',flood:'Flood narratives',creation:'Creation & humanity',eden:'Eden, Dilmun & immortality',zionism:'Zionism & land',eucharist:'Eucharist & sacred meals',canon:'Canon & scripture',constantine:'Constantine & empire',monotheism:'Monotheism & Canaan',resurrection:'Resurrection & dying gods',law:'Law codes',suffering:'Suffering & Job',england:'Anglo-Saxon England',faith:'Faith, evidence & sheep vs followers',unity:'Shared culture & common ground'};
+const POPULAR = ['apocrypha','forbidden texts','hidden texts','reinterpretation','flood','Nicaea','Zionism','Eucharist','gnostic','sheep','common ground'];
+const STOP = new Set(['the','of','and','a','an','to','in','on','for','with','about','is','are','what','how','why','who','by','from','at','as','or']);
+
+const qInput = $('#q'), sugg = $('#sugg');
+let activeIdx = -1, lastCore = [], lastExp = [];
+
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function tokenize(q){ return q.toLowerCase().replace(/[^\p{L}\p{N}\-\s]/gu,' ').split(/\s+/).filter(w=>w.length>1 && !STOP.has(w)); }
+function countIn(text, term){
+  if(term.length<=3){ return (text.match(new RegExp('\\b'+escRe(term)+'\\b','g'))||[]).length; }
+  let n=0, p=0; while((p=text.indexOf(term,p))!==-1){ n++; p+=term.length; } return n;
+}
+function matchedGroups(q, words){
+  const phrase = ' '+q.toLowerCase().replace(/\s+/g,' ')+' ';
+  return Object.keys(SYN).filter(key => {
+    if(words.includes(key)) return true;
+    return SYN[key].some(t => (t.includes(' ')||t.includes('-')) ? phrase.includes(t) : words.some(w => w===t || (w.length>=4 && t.includes(w))));
+  });
+}
+
+let _idx = null, _idxRef = null;
+function getIndex(){
+  if(_idxRef !== chapters){
+    _idxRef = chapters;
+    _idx = chapters.map(c => {
+      const plain = c.md.replace(/\[\[\w+\]\]/g,'').replace(/[#*|`>_\-]/g,' ').replace(/\s+/g,' ').trim();
+      return {title:c.title, part:c.part, tlow:c.title.toLowerCase(), body:plain, blow:plain.toLowerCase()};
+    });
+  }
+  return _idx;
+}
+
+function search(q){
+  const words = tokenize(q);
+  if(!words.length) return {results:[], groups:[], words:[], expanded:[]};
+  const groups = matchedGroups(q, words);
+  const expanded = [...new Set(groups.flatMap(g=>SYN[g]))].filter(t=>!words.includes(t));
+  const results = [];
+  getIndex().forEach((d,i)=>{
+    let score=0, hitWords=0;
+    words.forEach(w=>{
+      const t = countIn(d.tlow,w)*6, b = Math.min(countIn(d.blow,w),8)*2;
+      if(t+b>0) hitWords++;
+      score += t+b;
+    });
+    expanded.forEach(t=>{ score += Math.min(countIn(d.blow,t)+countIn(d.tlow,t)*3, 5); });
+    if(!score) return;
+    if(hitWords===words.length) score += 10;
+    results.push({i, score});
+  });
+  results.sort((a,b)=>b.score-a.score);
+  return {results, groups, words, expanded};
+}
+
+function snippetFor(d, terms){
+  for(const t of terms){
+    const p = d.blow.indexOf(t);
+    if(p!==-1){
+      const s=Math.max(0,p-70), e=Math.min(d.body.length,p+t.length+110);
+      return (s?'...':'')+d.body.slice(s,e)+(e<d.body.length?'...':'');
+    }
+  }
+  return d.body.slice(0,160)+'...';
+}
+
+function renderSugg(q){
+  const idx = getIndex();
+  let h = '';
+  if(!q.trim()){
+    h = '<div class="sg-h">Try a loose term</div><div class="chips">' + POPULAR.map(p=>`<button class="chip" data-q="${esc(p)}">${esc(p)}</button>`).join('') + '</div>';
+    lastCore=[]; lastExp=[];
+  } else {
+    const r = search(q);
+    lastCore = r.words; lastExp = r.expanded;
+    if(!r.words.length){ h = '<div class="sg-h">Keep typing...</div>'; }
+    else {
+      if(r.groups.length) h += '<div class="sg-h">Related themes</div><div class="chips">' + r.groups.map(g=>`<button class="chip" data-q="${esc(g)}">${esc(LABELS[g]||g)}</button>`).join('') + '</div>';
+      if(r.results.length){
+        const top = r.results.slice(0,8);
+        h += `<div class="sg-h">${r.results.length} section${r.results.length>1?'s':''} found</div>`;
+        h += top.map(x=>{ const d=idx[x.i]; return `<div class="sg-item" data-i="${x.i}"><div class="sg-t">${esc(d.title)}<span class="sg-p">${esc(d.part)}</span></div><div class="sg-s">${esc(snippetFor(d, r.words.concat(r.expanded)))}</div></div>`; }).join('');
+      } else {
+        h += '<div class="sg-h">No section matched. Try a broader word or a theme above.</div>';
+      }
+    }
+  }
+  sugg.innerHTML = h;
+  sugg.style.display = 'block';
+  activeIdx = -1;
+}
+
+function filterToc(q){
+  const set = q.trim() ? new Set(search(q).results.map(x=>x.i)) : null;
+  document.querySelectorAll('nav#toc a').forEach(a=>{
+    const hit = !!set && set.has(+a.dataset.i);
+    a.style.display = (!set || hit) ? '' : 'none';
+    a.classList.toggle('match', hit);
+  });
+  document.querySelectorAll('nav#toc .part').forEach(p=>{
+    let n=p.nextElementSibling, any=false;
+    while(n && !n.classList.contains('part')){ if(n.style.display!=='none') any=true; n=n.nextElementSibling; }
+    p.style.display = (!set || any) ? '' : 'none';
+  });
+}
+
+function highlightInReader(terms){
+  reader.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'));
+  const t = terms.map(x=>x.toLowerCase());
+  if(!t.length) return;
+  let first=null;
+  reader.querySelectorAll('p,li,h1,h2,h3,blockquote,tr').forEach(el=>{
+    const txt = el.textContent.toLowerCase();
+    if(t.some(x=>txt.includes(x))){ el.classList.add('hit'); if(!first) first=el; }
+  });
+  if(first) first.scrollIntoView({block:'center', behavior:'smooth'});
+}
+
+function openResult(i){
+  const coreWords = lastCore.slice(), expWords = lastExp.slice();
+  sugg.style.display = 'none';
+  go(i);
+  highlightInReader(coreWords.length ? coreWords : expWords);
+}
+
+function markActive(items){
+  items.forEach((el,n)=>el.classList.toggle('act', n===activeIdx));
+  if(items[activeIdx]) items[activeIdx].scrollIntoView({block:'nearest'});
+}
+
+qInput.addEventListener('input', ()=>{ renderSugg(qInput.value); filterToc(qInput.value); });
+qInput.addEventListener('focus', ()=>renderSugg(qInput.value));
+qInput.addEventListener('keydown', e=>{
+  const items = [...sugg.querySelectorAll('.sg-item')];
+  if(e.key==='ArrowDown'){ e.preventDefault(); activeIdx=Math.min(items.length-1, activeIdx+1); markActive(items); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); activeIdx=Math.max(0, activeIdx-1); markActive(items); }
+  else if(e.key==='Enter'){ e.preventDefault(); const pick = items[activeIdx>=0 ? activeIdx : 0]; if(pick) openResult(+pick.dataset.i); }
+  else if(e.key==='Escape'){ qInput.value=''; qInput.blur(); sugg.style.display='none'; filterToc(''); }
+});
+sugg.addEventListener('mousedown', e=>e.preventDefault());
+sugg.addEventListener('click', e=>{
+  const chip = e.target.closest('.chip');
+  if(chip){ qInput.value = chip.dataset.q; qInput.focus(); renderSugg(qInput.value); filterToc(qInput.value); return; }
+  const item = e.target.closest('.sg-item');
+  if(item) openResult(+item.dataset.i);
+});
+document.addEventListener('click', e=>{ if(!e.target.closest('.searchwrap')) sugg.style.display='none'; });
+
+/* Citation clicks open the source library at the matching entry */
+document.addEventListener('click', e=>{
+  const a = e.target.closest('a[data-key]');
+  if(a){ e.preventDefault(); openSources(a.dataset.key); }
+});
+
+function openSources(key){
+  const list = $('#srcList');
+  if(!list.dataset.built){
+    list.innerHTML = Object.entries(SOURCES).map(([k,v])=>`
+      <div class="src" id="src-${k}">
+        <div>${esc(v.author)}, <em>${esc(v.title)}</em></div>
+        <div>${esc(v.detail)} &middot; ${esc(v.kind)}</div>
+        <div class="k">${k}</div>
+        <div>${esc(v.note)}</div>
+        <div><a href="${v.url}" target="_blank" rel="noopener">${esc(v.url)}</a></div>
+      </div>`).join('');
+    list.dataset.built = '1';
+  }
+  $('#srcDlg').showModal();
+  if(key){ const el=document.getElementById('src-'+key); if(el) el.scrollIntoView({block:'center'}); el && el.classList.add('hl'); }
+}
+$('#srcBtn').onclick = ()=>openSources();
+
+/* ============================================================
+   DEEP DIVE, STORY MODE, THEME, SIZE
+   ============================================================ */
+function toggleDeep(){ deepOn=!deepOn; deepBtn.classList.toggle('on',deepOn); const p=$('#deepPanel'); if(p) p.classList.toggle('show',deepOn); }
+deepBtn.onclick = toggleDeep;
+
+function toggleStory(){
+  storyOn=!storyOn; document.body.classList.toggle('story',storyOn); $('#storyBtn').classList.toggle('on',storyOn);
+  if(storyOn){ document.body.classList.add('dark-off'); }
+}
+$('#storyBtn').onclick = toggleStory;
+
+const themes=['','dark','sepia'];
+$('#themeBtn').onclick = ()=>{
+  const t = themes[(themes.indexOf(([...document.body.classList].find(c=>themes.includes(c)))||'')+1)%3] ;
+  document.body.classList.remove('dark','sepia'); if(t) document.body.classList.add(t);
+  localStorage.setItem('mdv-theme', t);
+};
+let fs = +(localStorage.getItem('mdv-fs')||17);
+document.documentElement.style.setProperty('--fs', fs+'px');
+$('#fsBtn').onclick = ()=>{ fs = fs>=22?15:fs+2; document.documentElement.style.setProperty('--fs', fs+'px'); localStorage.setItem('mdv-fs',fs); };
+
+$('#autoBtn').onclick = ()=>{ autoNext=!autoNext; $('#autoBtn').textContent='Auto-next: '+(autoNext?'on':'off'); $('#autoBtn').classList.toggle('on',autoNext); };
+
+$('#prev').onclick = ()=>go(cur-1);
+$('#next').onclick = ()=>go(cur+1);
+$('#jump').onchange = e=>go(+e.target.value);
+
+const menuBtn=$('#menuBtn');
+if(window.innerWidth<=800){ menuBtn.style.display='inline-block'; }
+menuBtn.onclick = ()=>toc.classList.toggle('open');
+
+/* ============================================================
+   TEXT TO SPEECH (browser speech synthesis, no download needed)
+   ============================================================ */
+const synth = window.speechSynthesis || null;
+let voices=[], playing=false, paused=false, currentBlocks=[], qi=0;
+
+function loadVoices(){
+  if(!synth) return;
+  voices = synth.getVoices();
+  const sel=$('#voice'); sel.innerHTML='';
+  voices.forEach((v,i)=>{const o=document.createElement('option'); o.value=i; o.textContent=`${v.name} (${v.lang})`; sel.appendChild(o);});
+  const pick = voices.findIndex(v=>/en/i.test(v.lang) && v.default);
+  sel.value = pick>=0 ? pick : 0;
+  if(!voices.length) sel.innerHTML='<option>No voices found</option>';
+}
+if(synth){ loadVoices(); synth.onvoiceschanged = loadVoices; }
+else { $('#playBtn').disabled=true; setStatus('Read-aloud not supported in this browser'); }
+
+function setStatus(t){ $('#status').textContent = t; }
+
+function blocksOf(){
+  return [...reader.querySelectorAll('h1,h2,h3,p,li,blockquote,tr')]
+    .filter(el => !el.closest('.refs') && !el.closest('.deep') || (deepOn && el.closest('.deep')))
+    .filter(el => el.textContent.trim().length>0);
+}
+function speechText(el){
+  const c = el.cloneNode(true);
+  c.querySelectorAll('.cite,a').forEach(x=>{ if(x.classList.contains('cite')||x.parentNode.classList.contains('cite')) x.remove(); });
+  if(el.tagName==='TR') return [...c.children].map(td=>td.textContent.trim()).filter(Boolean).join('. ');
+  return c.textContent.replace(/\s+/g,' ').replace(/\[\d+\]/g,'').trim();
+}
+
+function startSpeech(fromIndex){
+  if(!synth) return;
+  synth.cancel();
+  currentBlocks = blocksOf();
+  playing = true; paused = false; qi = fromIndex||0;
+  $('#pauseBtn').textContent = '\u275A\u275A';
+  sayNext();
+}
+function sayNext(){
+  if(!playing) return;
+  if(qi >= currentBlocks.length){
+    document.querySelectorAll('.speaking').forEach(e=>e.classList.remove('speaking'));
+    if(autoNext && !wholeOn && cur < chapters.length-1){ setStatus('Next chapter'); go(cur+1, true); qi=0; currentBlocks=blocksOf(); sayNext(); return; }
+    playing=false; setStatus('Finished'); return;
+  }
+  const el = currentBlocks[qi];
+  document.querySelectorAll('.speaking').forEach(e=>e.classList.remove('speaking'));
+  el.classList.add('speaking');
+  if(qi % 4 === 0) el.scrollIntoView({block:'center', behavior:'smooth'});
+  setStatus(`Reading ${qi+1} / ${currentBlocks.length}`);
+  const text = speechText(el);
+  if(!text){ qi++; return sayNext(); }
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voices[+$('#voice').value] || null;
+  u.rate = +$('#rate').value;
+  u.pitch = +$('#pitch').value;
+  u.onend = ()=>{ if(!playing) return; qi++; sayNext(); };
+  u.onerror = e=>{ if(e.error==='interrupted'||e.error==='canceled') return; if(!playing) return; qi++; sayNext(); };
+  synth.speak(u);
+}
+function stopSpeech(){
+  playing=false; paused=false;
+  if(synth) synth.cancel();
+  document.querySelectorAll('.speaking').forEach(e=>e.classList.remove('speaking'));
+  $('#pauseBtn').textContent = '\u275A\u275A';
+  setStatus('');
+}
+$('#playBtn').onclick = ()=>{
+  if(playing && paused){ synth.resume(); paused=false; $('#pauseBtn').textContent='\u275A\u275A'; return; }
+  startSpeech(0);
+};
+$('#pauseBtn').onclick = ()=>{
+  if(!synth || !playing) return;
+  if(paused){ synth.resume(); paused=false; $('#pauseBtn').textContent='\u275A\u275A'; setStatus('Resumed'); }
+  else { synth.pause(); paused=true; $('#pauseBtn').textContent='\u25B6'; setStatus('Paused'); }
+};
+$('#stopBtn').onclick = stopSpeech;
+
+/* Click any paragraph to start reading from it */
+reader.addEventListener('dblclick', e=>{
+  const el = e.target.closest('p,li,h1,h2,h3,blockquote,tr');
+  if(!el) return;
+  currentBlocks = blocksOf();
+  const idx = currentBlocks.indexOf(el);
+  if(idx>=0){ startSpeech(idx); }
+});
+
+/* ============================================================
+   LOAD OWN MARKDOWN
+   ============================================================ */
+let wholeOn=false;
+function renderWhole(){
+  wholeOn=true;
+  $('#wholeBtn').classList.add('on');
+  reader.innerHTML = `<div class="caveat">Whole text: every chapter in order. Press Read to hear it from start to finish.</div>` + chapters.map((c,i)=>`<section id="ch-${i}"><div class="chapmeta">${i+1} of ${chapters.length} &middot; ${esc(c.part)}</div>${render(c.md)}</section>`).join('');
+  $('#pager').innerHTML='';
+  document.querySelectorAll('nav#toc a').forEach(a=>a.classList.remove('active'));
+  main().scrollTop=0;
+}
+$('#wholeBtn').onclick = ()=>{
+  if(wholeOn){ wholeOn=false; $('#wholeBtn').classList.remove('on'); go(cur); }
+  else { stopSpeech(); renderWhole(); }
+};
+const loadDlg=$('#loadDlg');
+$('#loadBtn').onclick = ()=>{ loadDlg.showModal(); };
+$('#fileIn').onchange = e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ $('#mdIn').value=r.result; }; r.readAsText(f); };
+function parseManuscript(text){
+  const parts = text.split(/^## /m);
+  const out = [];
+  if(parts[0].trim()) out.push({part:'Imported', id:'intro', title:'Introduction', md:parts[0]});
+  parts.slice(1).forEach((p,i)=>{
+    const nl = p.indexOf('\n');
+    const title = p.slice(0,nl).trim() || ('Section '+(i+1));
+    out.push({part:'Imported', id:'s'+i, title, md:'## '+p});
+  });
+  return out.length ? out : null;
+}
+$('#applyMd').onclick = ()=>{
+  const parsed = parseManuscript($('#mdIn').value);
+  if(!parsed){ alert('No content found.'); return; }
+  chapters = parsed; buildToc(); go(0); loadDlg.close();
+};
+$('#resetMd').onclick = ()=>{ chapters = CHAPTERS.map(c => c.md === "__SOURCES__" ? {...c, md:"# Source library\n\n"+buildSourcesMd()} : c); buildToc(); go(0); loadDlg.close(); };
+
+/* ============================================================
+   KEYBOARD
+   ============================================================ */
+document.addEventListener('keydown', e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if(document.querySelector('dialog[open]')) return;
+  if(e.code==='Space'){ e.preventDefault(); $('#playBtn').click(); }
+  if(e.key==='ArrowRight') go(cur+1);
+  if(e.key==='ArrowLeft') go(cur-1);
+  if(e.key==='d') toggleDeep();
+  if(e.key==='s') toggleStory();
+  if(e.key==='w') $('#wholeBtn').click();
+  if(e.key==='/'){ e.preventDefault(); qInput.focus(); }
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+const savedTheme = localStorage.getItem('mdv-theme');
+if(savedTheme) document.body.classList.add(savedTheme);
+buildToc();
+go(Math.min(+(localStorage.getItem('mdv-progress')||0), chapters.length-1));
+</script>
+</body>
+</html>
